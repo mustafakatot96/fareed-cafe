@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مقهى فريد زمانه | Fareed Zamano – نابلس</title>
+<meta name="description" content="مقهى فريد زمانه في نابلس – وجهة طعام عصرية بلمسة أصيلة. قهوة، إفطار، غداء، عشاء، وحلويات. Fareed Zamano Cafe – Nablus, Palestine.">
+<meta name="keywords" content="مقهى نابلس, فريد زمانه, Fareed Zamano, مطعم نابلس, قهوة نابلس, كافيه نابلس">
+<meta property="og:title" content="مقهى فريد زمانه | Fareed Zamano">
+<meta property="og:description" content="تجربة طعام استثنائية في قلب نابلس. قهوة رائعة، طعام شهي، أجواء لا تُنسى.">
+<meta property="og:type" content="restaurant">
+
+<!-- Fonts -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Tajawal:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+
+<!-- Tailwind -->
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- GSAP -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Playfair Display', 'serif'],
+          arabic: ['Tajawal', 'sans-serif'],
+          cormorant: ['Cormorant Garamond', 'serif'],
+        },
+        colors: {
+          cream: { 50: '#fdfaf4', 100: '#f9f1e1', 200: '#f0ddb8' },
+          espresso: { 800: '#2c1a0e', 900: '#1a0f06' },
+          amber: { cafe: '#c8853a', light: '#e8a85a', dark: '#9a6020' },
+          sage: '#7d9b76',
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  :root {
+    --bg: #0f0a05;
+    --surface: #1a1008;
+    --surface2: #241508;
+    --amber: #c8853a;
+    --amber-light: #e8a85a;
+    --cream: #f0ddb8;
+    --cream-pale: #fdfaf4;
+    --text: #e8d5b5;
+    --text-muted: #9a8060;
+    --sage: #7d9b76;
+    --border: rgba(200,133,58,0.15);
+    --radius: 2px;
+  }
+  .light {
+    --bg: #fdfaf4;
+    --surface: #f5ead4;
+    --surface2: #ecddbf;
+    --text: #2c1a0e;
+    --text-muted: #7a5c3a;
+    --border: rgba(100,60,20,0.15);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    overflow-x: hidden;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor-dot {
+    width: 8px; height: 8px;
+    background: var(--amber);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--amber);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, border-color 0.2s;
+    opacity: 0.6;
+  }
+
+  /* NAV */
+  #nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    transition: background 0.4s, backdrop-filter 0.4s;
+    padding: 0 2rem;
+  }
+  #nav.scrolled {
+    background: rgba(15,10,5,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .light #nav.scrolled {
+    background: rgba(253,250,244,0.9);
+  }
+  .nav-link {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.25s;
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .nav-link:hover { color: var(--amber); }
+  .nav-link:hover::after { transform: scaleX(1); }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+  }
+  .hero-bg-img {
+    position: absolute;
+    inset: 0;
+    background: 
+      linear-gradient(to bottom, rgba(15,10,5,0.3) 0%, rgba(15,10,5,0.5) 60%, rgba(15,10,5,0.97) 100%),
+      linear-gradient(135deg, #3d1f08 0%, #0f0a05 50%, #1a0e05 100%);
+    background-size: cover;
+  }
+
+  /* Decorative food illustrations using CSS */
+  .food-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--cream-pale);
+    text-shadow: 0 0 80px rgba(200,133,58,0.2);
+  }
+  .hero-title span {
+    color: var(--amber);
+    font-style: italic;
+  }
+  .hero-subtitle {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--text-muted);
+    font-weight: 300;
+    max-width: 540px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 2.2rem;
+    background: var(--amber);
+    color: #1a0f06;
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15) 100%);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary:hover {
+    background: var(--amber-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(200,133,58,0.4);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--cream);
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border: 1px solid rgba(200,133,58,0.4);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.25s, color 0.25s, background 0.25s;
+  }
+  .btn-outline:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(200,133,58,0.05);
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 7rem 0;
+  }
+  .section-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--amber);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::before, .section-label::after {
+    content: '';
+    flex: 0 0 40px;
+    height: 1px;
+    background: var(--amber);
+    opacity: 0.4;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    color: var(--cream-pale);
+    line-height: 1.15;
+  }
+  .light .section-title { color: var(--espresso-900, #1a0f06); }
+  .section-title em {
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  /* DIVIDER */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .ornament::before, .ornament::after {
+    content: '';
+    flex: 1;
+    max-width: 120px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--amber));
+    opacity: 0.4;
+  }
+  .ornament::after {
+    background: linear-gradient(to left, transparent, var(--amber));
+  }
+  .ornament-diamond {
+    width: 10px; height: 10px;
+    background: var(--amber);
+    transform: rotate(45deg);
+  }
+
+  /* ABOUT */
+  #about {
+    background: var(--surface);
+    position: relative;
+  }
+  #about::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--amber), transparent);
+    opacity: 0.3;
+  }
+
+  .about-stat {
+    text-align: center;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-stat::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(200,133,58,0.03), transparent);
+  }
+  .about-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .about-stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-weight: 300;
+  }
+
+  /* SERVICES */
+  .service-card {
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    background: var(--surface);
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(to right, transparent, var(--amber), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover {
+    border-color: rgba(200,133,58,0.4);
+    transform: translateY(-6px);
+  }
+  .service-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+  .service-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cream-pale);
+    margin-bottom: 1rem;
+  }
+  .light .service-title { color: #1a0f06; }
+  .service-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* GALLERY */
+  #gallery {
+    background: var(--bg);
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+  .gallery-item {
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .gallery-item:nth-child(1) { grid-column: span 7; grid-row: span 2; }
+  .gallery-item:nth-child(2) { grid-column: span 5; }
+  .gallery-item:nth-child(3) { grid-column: span 5; }
+  .gallery-item:nth-child(4) { grid-column: span 4; }
+  .gallery-item:nth-child(5) { grid-column: span 4; }
+  .gallery-item:nth-child(6) { grid-column: span 4; }
+
+  @media (max-width: 768px) {
+    .gallery-item { grid-column: span 12 !important; grid-row: span 1 !important; }
+  }
+
+  .gallery-img-placeholder {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+  }
+  .gallery-item:nth-child(1) .gallery-img-placeholder {
+    aspect-ratio: 16/10;
+  }
+  .gallery-img-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  }
+  .gallery-item:hover .gallery-img-placeholder {
+    transform: scale(1.04);
+  }
+  .gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15,10,5,0.85) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-caption {
+    color: var(--cream);
+    font-size: 0.85rem;
+    font-weight: 300;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+  }
+
+  /* Food emoji large */
+  .food-emoji {
+    font-size: 3.5rem;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    transition: transform 0.3s;
+  }
+  .gallery-item:hover .food-emoji { transform: scale(1.15) rotate(-5deg); }
+  .food-label {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  #testimonials::after {
+    content: '"';
+    position: absolute;
+    top: -2rem;
+    right: 5%;
+    font-family: 'Playfair Display', serif;
+    font-size: 30rem;
+    color: var(--amber);
+    opacity: 0.03;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .testimonial-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testimonial-card:hover {
+    border-color: rgba(200,133,58,0.35);
+    transform: translateY(-4px);
+  }
+  .testimonial-card::before {
+    content: '"';
+    position: absolute;
+    top: 1rem;
+    left: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    color: var(--amber);
+    opacity: 0.3;
+    line-height: 1;
+  }
+  .stars {
+    display: flex;
+    gap: 3px;
+  }
+  .star {
+    color: var(--amber);
+    font-size: 0.9rem;
+  }
+  .review-text {
+    font-size: 0.98rem;
+    line-height: 1.85;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin: 1rem 0;
+  }
+  .reviewer-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--cream);
+    font-size: 1rem;
+  }
+  .light .reviewer-name { color: #1a0f06; }
+
+  /* LOCATION */
+  #location {
+    background: var(--bg);
+  }
+  .map-container {
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+  }
+  .map-container iframe {
+    display: block;
+    width: 100%;
+    height: 450px;
+    border: 0;
+    filter: grayscale(30%) sepia(10%);
+  }
+
+  /* CONTACT */
+  #contact {
+    background: var(--surface);
+  }
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    transition: border-color 0.3s, transform 0.25s;
+  }
+  .contact-item:hover {
+    border-color: rgba(200,133,58,0.35);
+    transform: translateX(-4px);
+  }
+  .contact-icon {
+    width: 44px; height: 44px;
+    border: 1px solid rgba(200,133,58,0.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--amber);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--espresso-900, #1a0f06);
+    border-top: 1px solid var(--border);
+    padding: 3rem 0 2rem;
+  }
+
+  /* HIGHLIGHT BADGES */
+  .badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid rgba(200,133,58,0.3);
+    color: var(--amber);
+    font-size: 0.78rem;
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin: 0.25rem;
+    background: rgba(200,133,58,0.05);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .badge:hover {
+    background: rgba(200,133,58,0.12);
+    border-color: var(--amber);
+  }
+
+  /* RATING DISPLAY */
+  .rating-display {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .rating-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  /* DARK MODE TOGGLE */
+  #theme-toggle {
+    width: 42px; height: 22px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  #theme-toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--amber);
+    border-radius: 50%;
+    transition: transform 0.3s;
+  }
+  .light #theme-toggle::after {
+    transform: translateX(20px);
+  }
+
+  /* SCROLL PROGRESS */
+  #scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--amber), var(--amber-light));
+    z-index: 2000;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .fade-in {
+    opacity: 0;
+  }
+  .slide-right {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  .slide-left {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+
+  /* MOBILE MENU */
+  #mobile-menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,10,5,0.97);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  #mobile-menu.open { transform: translateX(0); }
+  .mobile-nav-link {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .mobile-nav-link:hover { color: var(--amber); }
+
+  /* LIGHT MODE OVERRIDES */
+  .light body { background: var(--bg); color: var(--text); }
+  .light .service-card { background: #fff; }
+  .light .testimonial-card { background: var(--surface); }
+  .light .about-stat { background: #fff; }
+  .light .contact-item { background: #fff; }
+
+  /* TAG LINE MARQUEE */
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .marquee-dot {
+    width: 5px; height: 5px;
+    background: var(--amber);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Paralax container */
+  .parallax-wrapper {
+    overflow: hidden;
+    position: relative;
+  }
+
+  @media (max-width: 640px) {
+    section { padding: 4rem 0; }
+    .hero-title { font-size: 2.6rem; }
+    #testimonials::after { font-size: 15rem; }
+  }
+</style>
+
+<!-- JSON-LD Structured Data -->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "name": "مقهى فريد زمانه",
+  "alternateName": "Fareed Zamano Cafe",
+  "description": "مقهى وجهة طعام عصرية بلمسة أصيلة في نابلس – قهوة رائعة، طعام شهي، وأجواء لا تُنسى.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "66CR+X34",
+    "addressLocality": "Nablus",
+    "addressCountry": "PS"
+  },
+  "url": "https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic",
+  "servesCuisine": ["Cafe", "Middle Eastern", "International"],
+  "hasMap": "https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.5",
+    "bestRating": "5",
+    "reviewCount": "10"
+  },
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Dine-in", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Takeaway", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Wheelchair Accessible", "value": true }
+  ],
+  "review": [
+    {
+      "@type": "Review",
+      "author": { "@type": "Person", "name": "Shahd Salahat" },
+      "reviewRating": { "@type": "Rating", "ratingValue": "5" },
+      "reviewBody": "Overall, the food was tasty, and the staff was very friendly and attentive. I recommend Fareed Zamano for its delicious food and welcoming atmosphere."
+    }
+  ]
+}
+</script>
+
+</head>
+
+<body>
+
+<!-- CUSTOM CURSOR -->
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- SCROLL PROGRESS -->
+
+<div id="scroll-progress"></div>
+
+<!-- MOBILE MENU -->
+
+<div id="mobile-menu">
+  <a href="#about" class="mobile-nav-link" onclick="closeMobile()">من نحن</a>
+  <a href="#services" class="mobile-nav-link" onclick="closeMobile()">خدماتنا</a>
+  <a href="#gallery" class="mobile-nav-link" onclick="closeMobile()">المعرض</a>
+  <a href="#testimonials" class="mobile-nav-link" onclick="closeMobile()">آراء العملاء</a>
+  <a href="#location" class="mobile-nav-link" onclick="closeMobile()">الموقع</a>
+  <a href="#contact" class="mobile-nav-link" onclick="closeMobile()">تواصل معنا</a>
+</div>
+
+<!-- NAVIGATION -->
+
+<nav id="nav" class="h-16 flex items-center justify-between">
+  <a href="#hero" class="flex items-center gap-3 group">
+    <div class="w-9 h-9 border border-amber-500 flex items-center justify-center" style="border-color: var(--amber);">
+      <span style="font-family:'Playfair Display',serif; color:var(--amber); font-size:1rem; font-weight:900;">ف</span>
+    </div>
+    <div>
+      <div style="font-family:'Playfair Display',serif; color:var(--cream-pale); font-size:1rem; font-weight:700; line-height:1.1;">فريد زمانه</div>
+      <div style="font-size:0.65rem; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase;">Fareed Zamano · نابلس</div>
+    </div>
+  </a>
+
+  <!-- Desktop Nav -->
+
+  <div class="hidden md:flex items-center gap-7">
+    <a href="#about" class="nav-link">من نحن</a>
+    <a href="#services" class="nav-link">خدماتنا</a>
+    <a href="#gallery" class="nav-link">المعرض</a>
+    <a href="#testimonials" class="nav-link">آراء العملاء</a>
+    <a href="#location" class="nav-link">الموقع</a>
+    <a href="#contact" class="nav-link">تواصل</a>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <button id="theme-toggle" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
+    <!-- Mobile hamburger -->
+    <button id="menu-btn" class="md:hidden flex flex-col gap-1.5 p-2" onclick="toggleMobile()">
+      <span class="w-6 h-0.5 bg-current transition-all" style="color:var(--text);" id="hb1"></span>
+      <span class="w-6 h-0.5 bg-current transition-all" id="hb2"></span>
+      <span class="w-4 h-0.5 bg-current transition-all" id="hb3"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+
+<section id="hero">
+  <div class="hero-bg-img"></div>
+
+  <!-- Ambient orbs -->
+
+  <div class="food-orb" style="width:500px;height:500px;background:rgba(200,133,58,0.08);top:-100px;right:-100px;"></div>
+  <div class="food-orb" style="width:400px;height:400px;background:rgba(125,155,118,0.05);bottom:0;left:-80px;"></div>
+  <div class="food-orb" style="width:300px;height:300px;background:rgba(200,133,58,0.06);bottom:30%;left:30%;"></div>
+
+  <!-- Decorative lines -->
+
+  <div style="position:absolute;top:0;left:50%;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(200,133,58,0.12),transparent);pointer-events:none;"></div>
+  <div style="position:absolute;top:20%;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(200,133,58,0.08),transparent);pointer-events:none;"></div>
+
+  <div class="container mx-auto px-6 relative z-10 text-center" style="direction:rtl;">
+    <div class="hero-tagline mb-4 fade-in" id="hero-tag">✦ مقهى &amp; مطعم · نابلس ✦</div>
+
+```
+<h1 class="hero-title mb-6 fade-up" id="hero-h1">
+  تجربة طعام<br>
+  <span>لا تُنسى</span>
+</h1>
+
+<p class="hero-subtitle mx-auto mb-10 fade-up" id="hero-sub">
+  في قلب نابلس، يُقدّم مقهى فريد زمانه مزيجاً فريداً من القهوة الاستثنائية والمأكولات الشهية في أجواء عصرية دافئة.
+</p>
+
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4 fade-up" id="hero-btns">
+  <a href="#gallery" class="btn-primary">
+    <span>اكتشف القائمة</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+  <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" rel="noopener" class="btn-outline">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>احصل على الاتجاهات</span>
+  </a>
+</div>
+
+<!-- Rating pill -->
+<div class="inline-flex items-center gap-3 mt-14 px-5 py-2.5 fade-in" id="hero-rating"
+     style="border:1px solid rgba(200,133,58,0.25);background:rgba(200,133,58,0.06);backdrop-filter:blur(10px);">
+  <div class="flex gap-0.5">
+    <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star" style="opacity:0.6;">★</span>
+  </div>
+  <span style="color:var(--amber);font-family:'Playfair Display',serif;font-weight:900;font-size:1.2rem;">4.5</span>
+  <span style="color:var(--text-muted);font-size:0.8rem;">| 10 تقييمات على Google</span>
+</div>
+```
+
+  </div>
+
+  <!-- Scroll indicator -->
+
+  <div style="position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;">
+    <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.15em;text-transform:uppercase;">اكتشف</span>
+    <div style="width:1px;height:50px;background:linear-gradient(to bottom,var(--amber),transparent);animation:scrollLine 2s ease-in-out infinite;"></div>
+  </div>
+</section>
+
+<!-- MARQUEE STRIP -->
+
+<div style="background:rgba(200,133,58,0.07);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1rem 0;overflow:hidden;" dir="ltr">
+  <div class="marquee-track">
+    <span class="marquee-item">قهوة استثنائية <span class="marquee-dot"></span></span>
+    <span class="marquee-item">طعام شهي <span class="marquee-dot"></span></span>
+    <span class="marquee-item">أجواء لا تُنسى <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Exceptional Coffee <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Delicious Food <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Unforgettable Moments <span class="marquee-dot"></span></span>
+    <span class="marquee-item">نابلس · Palestine <span class="marquee-dot"></span></span>
+    <span class="marquee-item">قهوة استثنائية <span class="marquee-dot"></span></span>
+    <span class="marquee-item">طعام شهي <span class="marquee-dot"></span></span>
+    <span class="marquee-item">أجواء لا تُنسى <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Exceptional Coffee <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Delicious Food <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Unforgettable Moments <span class="marquee-dot"></span></span>
+    <span class="marquee-item">نابلس · Palestine <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ ABOUT ═══════════════════════════════════════ -->
+
+<section id="about">
+  <div class="container mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+```
+  <!-- Text -->
+  <div>
+    <div class="section-label fade-up">من نحن</div>
+    <h2 class="section-title mt-4 mb-6 fade-up">
+      أكثر من مجرد<br><em>مقهى</em>
+    </h2>
+    <div class="ornament fade-up"><div class="ornament-diamond"></div></div>
+    <p class="fade-up mb-6" style="color:var(--text-muted);line-height:2;font-weight:300;font-size:1.02rem;">
+      مقهى فريد زمانه هو وجهة طعام متكاملة في قلب نابلس. نفخر بتقديم تجربة عصرية بلمسة أصيلة ودافئة. سواء كنت تبحث عن قضمة سريعة، جلسة عمل هادئة، أو عشاء عائلي لا يُنسى — فريقنا الودود هنا لجعل زيارتك استثنائية.
+    </p>
+    <p class="fade-up mb-8" style="color:var(--text-muted);line-height:2;font-weight:300;font-size:1.02rem;">
+      من أطباق الفطور الدافئة حتى العشاء الليلي الأنيق، نقدم قائمة متنوعة تجمع بين الطعم الشهي والأسعار المقبولة، مع قهوة تُرضي أكثر الذواقة.
+    </p>
+
+    <div class="flex flex-wrap gap-2 fade-up mb-8">
+      <span class="badge">☕ قهوة مميزة</span>
+      <span class="badge">🍵 تشكيلة شاي</span>
+      <span class="badge">🥩 وجبات رئيسية</span>
+      <span class="badge">🥗 مقبلات وسلطات</span>
+      <span class="badge">🧇 حلويات لذيذة</span>
+      <span class="badge">💻 مناسب للعمل</span>
+      <span class="badge">👨‍👩‍👧 للعائلات</span>
+      <span class="badge">♿ وصول سهل</span>
+    </div>
+
+    <div class="flex gap-4 flex-wrap fade-up">
+      <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        احصل على الاتجاهات
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 gap-4 fade-in">
+    <div class="about-stat fade-up">
+      <div class="about-stat-num" id="stat1">4.5</div>
+      <div class="about-stat-label">تقييم على Google</div>
+    </div>
+    <div class="about-stat fade-up">
+      <div class="about-stat-num" id="stat2">10+</div>
+      <div class="about-stat-label">تقييم من العملاء</div>
+    </div>
+    <div class="about-stat fade-up" style="grid-column:span 2;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">🍽️</div>
+      <div class="about-stat-label" style="font-size:1rem;color:var(--text);">قائمة طعام متنوعة تشمل الإفطار والغداء والعشاء والحلويات</div>
+    </div>
+
+    <!-- Atmosphere preview -->
+    <div class="about-stat fade-up" style="grid-column:span 2;background:linear-gradient(135deg,rgba(200,133,58,0.08),rgba(125,155,118,0.05));text-align:right;">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+        <div style="font-size:2.5rem;">🎵</div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;color:var(--cream-pale);font-size:1.1rem;font-weight:700;">ديكور فريد</div>
+          <div style="color:var(--text-muted);font-size:0.85rem;font-weight:300;">راديو عتيق، كمان، ولوحات بوب آرت ملونة</div>
+        </div>
+      </div>
+      <div style="font-size:0.85rem;color:var(--text-muted);font-style:italic;font-family:'Cormorant Garamond',serif;">"شعبي لكنه موديرن.. بدون فزلكة زيادة"</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAP for SEO -->
+<address style="display:none;" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+  <span itemprop="name">مقهى فريد زمانه – Fareed Zamano Cafe</span>
+  <span itemprop="streetAddress">66CR+X34</span>
+  <span itemprop="addressLocality">نابلس</span>
+  <span itemprop="addressCountry">PS</span>
+</address>
+```
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ SERVICES ═══════════════════════════════════════ -->
+
+<section id="services" style="background:var(--bg);">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="section-label justify-center fade-up">خدماتنا</div>
+      <h2 class="section-title mt-4 fade-up">كل ما تحتاجه<br>في <em>مكان واحد</em></h2>
+    </div>
+
+```
+<div class="grid md:grid-cols-3 gap-6 mb-12">
+  <div class="service-card fade-up">
+    <span class="service-icon">🍽️</span>
+    <div class="service-title">تناول الطعام في المكان والتيك أواي</div>
+    <p class="service-desc">استمتع بأجوائنا الدافئة داخل المقهى، أو خذ وجبتك المفضلة معك. نحن هنا لنلائم جدول أعمالك.</p>
+  </div>
+  <div class="service-card fade-up">
+    <span class="service-icon">🌅</span>
+    <div class="service-title">طعام طوال اليوم</div>
+    <p class="service-desc">من إفطار الصباح المبكر حتى الوجبات الليلية المتأخرة — فطور، غداء، عشاء، وحلويات. نحن نخدمك في كل وقت.</p>
+  </div>
+  <div class="service-card fade-up">
+    <span class="service-icon">🎉</span>
+    <div class="service-title">خدمات الكاتيرينج</div>
+    <p class="service-desc">دعنا نُحضر نكهة فريد زمانه إلى مناسبتك الخاصة. نقدم خدمات كاتيرينج متكاملة لجميع المناسبات.</p>
+  </div>
+</div>
+
+<!-- Highlights grid -->
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="service-card fade-up text-center py-6">
+    <div style="font-size:2rem;margin-bottom:0.75rem;">☕</div>
+    <div class="service-title" style="font-size:1rem;">قهوة استثنائية</div>
+    <p class="service-desc" style="font-size:0.85rem;">ابدأ صباحك أو انعش يومك بمشروباتنا الساخنة الراقية.</p>
+  </div>
+  <div class="service-card fade-up text-center py-6">
+    <div style="font-size:2rem;margin-bottom:0.75rem;">🌮</div>
+    <div class="service-title" style="font-size:1rem;">قائمة متنوعة وشهية</div>
+    <p class="service-desc" style="font-size:0.85rem;">فاهيتا، بيتزا، ستيك، سلطات، وحلويات فاخرة لكل الأذواق.</p>
+  </div>
+  <div class="service-card fade-up text-center py-6">
+    <div style="font-size:2rem;margin-bottom:0.75rem;">💻</div>
+    <div class="service-title" style="font-size:1rem;">مثالي للعمل والراحة</div>
+    <p class="service-desc" style="font-size:0.85rem;">أجواء عصرية هادئة مثالية للعمل على اللابتوب أو الاسترخاء.</p>
+  </div>
+  <div class="service-card fade-up text-center py-6">
+    <div style="font-size:2rem;margin-bottom:0.75rem;">♿</div>
+    <div class="service-title" style="font-size:1rem;">وصول سهل للجميع</div>
+    <p class="service-desc" style="font-size:0.85rem;">مرافق مُهيأة لذوي الاحتياجات الخاصة. مرحبًا بالجميع.</p>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ GALLERY ═══════════════════════════════════════ -->
+
+<section id="gallery">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-12">
+      <div class="section-label justify-center fade-up">معرض الصور</div>
+      <h2 class="section-title mt-4 fade-up">كل طبق<br><em>حكاية بصرية</em></h2>
+    </div>
+
+```
+<div class="gallery-grid">
+
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder" style="aspect-ratio:16/10;">
+      <div class="food-emoji">🌯</div>
+      <div class="food-label">فاهيتا الدجاج</div>
+      <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(180,80,20,0.15),rgba(200,133,58,0.08));"></div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">لفة فاهيتا دجاج مع بطاطس مقلية وصلصة تغميس</span>
+    </div>
+  </div>
+
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🍕</div>
+      <div class="food-label">بيتزا الدجاج</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">بيتزا دجاج كاملة مع صلصة لذيذة</span>
+    </div>
+  </div>
+
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🍗</div>
+      <div class="food-label">كوردون بلو</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">كوردون بلو مع بطاطس مهروسة وجزر مشوي</span>
+    </div>
+  </div>
+
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🧇</div>
+      <div class="food-label">وافل بالآيس كريم</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">وافل حلو مع آيس كريم فانيليا وكراميل</span>
+    </div>
+  </div>
+
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🥩</div>
+      <div class="food-label">ستيك المختار</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">ستيك المختار بالفستق المطحون والليمون</span>
+    </div>
+  </div>
+
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🥗</div>
+      <div class="food-label">سلطة طازجة</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">سلطة حديقة طازجة بالخضروات المتنوعة</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Second row: Garlic bread + Fajita skillet + Interior -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🧄</div>
+      <div class="food-label">خبز بالثوم والجبن</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">خبز الثوم المقرمش بالجبن والطماطم</span>
+    </div>
+  </div>
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder">
+      <div class="food-emoji">🫕</div>
+      <div class="food-label">مقلاة الفاهيتا</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">مقلاة فاهيتا ساخنة بالخضروات والتورتيلا</span>
+    </div>
+  </div>
+  <div class="gallery-item fade-up">
+    <div class="gallery-img-placeholder" style="background:linear-gradient(135deg,#2c1a0e,#1a0f06);">
+      <div style="font-size:3rem;">🎸</div>
+      <div class="food-label">ديكور المقهى الفريد</div>
+      <div style="position:absolute;bottom:1rem;left:0;right:0;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(200,133,58,0.6);font-size:0.8rem;">راديو عتيق · كمان · فن بوب</div>
+    </div>
+    <div class="gallery-overlay">
+      <span class="gallery-caption">الأجواء الراقية الجامعة بين الأصالة والعصرية</span>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ TESTIMONIALS ═══════════════════════════════════════ -->
+
+<section id="testimonials">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="section-label justify-center fade-up">آراء العملاء</div>
+      <h2 class="section-title mt-4 fade-up">ماذا يقول<br><em>زوّارنا</em></h2>
+      <div class="flex items-center justify-center gap-4 mt-6 fade-up">
+        <div class="rating-number">4.5</div>
+        <div>
+          <div class="stars mb-1">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star" style="opacity:0.5;">★</span>
+          </div>
+          <div style="color:var(--text-muted);font-size:0.85rem;">مبني على 10 تقييمات حقيقية على Google</div>
+        </div>
+      </div>
+    </div>
+
+```
+<div class="grid md:grid-cols-3 gap-6">
+
+  <div class="testimonial-card fade-up">
+    <div class="stars mb-4">
+      <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+    </div>
+    <p class="review-text">
+      "Overall, the food was tasty, and the staff was very friendly and attentive. I recommend Fareed Zamano for its delicious food and welcoming atmosphere. The prices were reasonable."
+    </p>
+    <div class="reviewer-name">Shahd Salahat</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;font-family:'Cormorant Garamond',serif;font-style:italic;">Google · ⭐⭐⭐⭐⭐</div>
+  </div>
+
+  <div class="testimonial-card fade-up">
+    <div class="stars mb-4">
+      <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+    </div>
+    <p class="review-text">
+      "قمنا بزيارة المطعم لتناول وجبة العشاء مع العائلة وتم تجربة عدد من الأطباق الرئيسية والمقبلات والسلطات وكانت جميعها شهية ولذيذة. أنصح بالتجربة!"
+    </p>
+    <div class="reviewer-name">Alaa Hweidi</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;font-family:'Cormorant Garamond',serif;font-style:italic;">Google · ⭐⭐⭐⭐⭐</div>
+  </div>
+
+  <div class="testimonial-card fade-up">
+    <div class="stars mb-4">
+      <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+    </div>
+    <p class="review-text">
+      "مكان مفضل لنا في نابلس، الطعام جيد جداً لهذه الفئة من المطاعم — شعبي لكنه موديرن، بدون فزلكة زيادة. أسعاره مقبولة أيضاً. نرجع له دائماً."
+    </p>
+    <div class="reviewer-name">Haya Mahagne</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;font-family:'Cormorant Garamond',serif;font-style:italic;">Google · ⭐⭐⭐⭐⭐</div>
+  </div>
+
+</div>
+
+<!-- Review CTA -->
+<div class="text-center mt-12 fade-up">
+  <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:1.5rem;font-weight:300;">زرتنا مؤخراً؟ شاركنا تجربتك!</p>
+  <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" rel="noopener" class="btn-outline">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    اكتب تقييمك على Google
+  </a>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ LOCATION ═══════════════════════════════════════ -->
+
+<section id="location">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-12">
+      <div class="section-label justify-center fade-up">الموقع</div>
+      <h2 class="section-title mt-4 fade-up">
+        <em>نابلس</em>، فلسطين<br>66CR+X34
+      </h2>
+      <p style="color:var(--text-muted);margin-top:1rem;font-weight:300;font-size:0.95rem;" class="fade-up">
+        نقع في قلب نابلس — سهل الوصول وفي انتظارك
+      </p>
+    </div>
+
+```
+<div class="map-container fade-up">
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d13477.454!2d35.2544!3d32.2211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x151ce1b7bb6e6a1f%3A0x16c2cc16ca34c23b!2z2YXZgdmK2K8g2YHYsdmK2K8g2LLZhdYu2Kg!5e0!3m2!1sar!2s!4v1710000000000!5m2!1sar!2s"
+    allowfullscreen=""
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    title="مقهى فريد زمانه – نابلس">
+  </iframe>
+</div>
+
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8 fade-up">
+  <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" rel="noopener" class="btn-primary">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    افتح في Google Maps
+  </a>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ CONTACT ═══════════════════════════════════════ -->
+
+<section id="contact">
+  <div class="container mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-16 items-start">
+
+```
+  <div>
+    <div class="section-label fade-up">تواصل معنا</div>
+    <h2 class="section-title mt-4 mb-6 fade-up">
+      نحن هنا<br><em>في انتظارك</em>
+    </h2>
+    <div class="ornament fade-up"><div class="ornament-diamond"></div></div>
+    <p class="mb-8 fade-up" style="color:var(--text-muted);line-height:2;font-weight:300;">
+      هل لديك سؤال؟ هل تريد حجز طاولة أو الاستفسار عن خدمة الكاتيرينج؟ تفضّل بزيارتنا أو تواصل معنا عبر Google Maps.
+    </p>
+
+    <!-- NAP Block -->
+    <div style="border-right:3px solid var(--amber);padding-right:1.5rem;margin-bottom:2rem;" class="fade-up">
+      <div style="font-family:'Playfair Display',serif;color:var(--cream-pale);font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">مقهى فريد زمانه</div>
+      <div style="color:var(--text-muted);font-size:0.9rem;line-height:1.8;font-weight:300;">
+        66CR+X34، نابلس، فلسطين<br>
+        Fareed Zamano Cafe, Nablus, Palestine
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="contact-item fade-up">
+      <div class="contact-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--cream-pale);font-size:0.9rem;margin-bottom:0.25rem;">الموقع</div>
+        <div style="color:var(--text-muted);font-size:0.88rem;font-weight:300;">66CR+X34، نابلس، فلسطين</div>
+        <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" style="color:var(--amber);font-size:0.8rem;text-decoration:none;">عرض على الخريطة ←</a>
+      </div>
+    </div>
+
+    <div class="contact-item fade-up">
+      <div class="contact-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--cream-pale);font-size:0.9rem;margin-bottom:0.25rem;">ساعات العمل</div>
+        <div style="color:var(--text-muted);font-size:0.88rem;font-weight:300;">نخدمك طوال اليوم — من الفطور إلى العشاء الليلي المتأخر</div>
+      </div>
+    </div>
+
+    <div class="contact-item fade-up">
+      <div class="contact-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--cream-pale);font-size:0.9rem;margin-bottom:0.25rem;">الخدمات المتاحة</div>
+        <div style="color:var(--text-muted);font-size:0.88rem;font-weight:300;">تناول في المكان · تيك أواي · كاتيرينج · خدمة الطاولات</div>
+      </div>
+    </div>
+
+    <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" rel="noopener" class="btn-primary w-full justify-center mt-4 fade-up" style="display:flex;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      احصل على الاتجاهات الآن
+    </a>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ FOOTER ═══════════════════════════════════════ -->
+
+<footer>
+  <div class="container mx-auto px-6">
+    <div class="grid md:grid-cols-3 gap-10 mb-10">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 border flex items-center justify-center" style="border-color:rgba(200,133,58,0.4);">
+            <span style="font-family:'Playfair Display',serif;color:var(--amber);font-size:1.1rem;font-weight:900;">ف</span>
+          </div>
+          <div>
+            <div style="font-family:'Playfair Display',serif;color:var(--cream-pale);font-size:1.1rem;font-weight:700;">مقهى فريد زمانه</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.08em;">Fareed Zamano Cafe</div>
+          </div>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.9;font-weight:300;">
+          وجهة طعام عصرية بلمسة أصيلة في قلب نابلس، فلسطين.
+        </p>
+      </div>
+
+```
+  <div>
+    <div style="font-family:'Playfair Display',serif;color:var(--cream-pale);font-size:1rem;font-weight:700;margin-bottom:1.25rem;">روابط سريعة</div>
+    <div class="space-y-2">
+      <a href="#about" style="display:block;color:var(--text-muted);font-size:0.88rem;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--text-muted)'">من نحن</a>
+      <a href="#services" style="display:block;color:var(--text-muted);font-size:0.88rem;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--text-muted)'">خدماتنا</a>
+      <a href="#gallery" style="display:block;color:var(--text-muted);font-size:0.88rem;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--amber)'">المعرض</a>
+      <a href="#testimonials" style="display:block;color:var(--text-muted);font-size:0.88rem;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--text-muted)'">آراء العملاء</a>
+      <a href="#location" style="display:block;color:var(--text-muted);font-size:0.88rem;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--text-muted)'">الموقع</a>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-family:'Playfair Display',serif;color:var(--cream-pale);font-size:1rem;font-weight:700;margin-bottom:1.25rem;">تواصل معنا</div>
+    <div style="color:var(--text-muted);font-size:0.88rem;line-height:2;font-weight:300;">
+      📍 66CR+X34، نابلس، فلسطين<br>
+      🍽️ دايِن إن · تيك أواي · كاتيرينج<br>
+      ⭐ تقييم 4.5 على Google
+    </div>
+    <a href="https://maps.app.goo.gl/RLKRigEfrGeGt7Rw6?g_st=ic" target="_blank" rel="noopener"
+       style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:1rem;color:var(--amber);font-size:0.85rem;text-decoration:none;border:1px solid rgba(200,133,58,0.3);padding:0.5rem 1rem;transition:border-color 0.2s;"
+       onmouseover="this.style.borderColor='var(--amber)'" onmouseout="this.style.borderColor='rgba(200,133,58,0.3)'">
+      Google Maps ←
+    </a>
+  </div>
+</div>
+
+<div style="border-top:1px solid var(--border);padding-top:2rem;display:flex;flex-direction:column;align-items:center;gap:0.75rem;text-align:center;">
+  <p style="color:var(--text-muted);font-size:0.8rem;">
+    © 2025 مقهى فريد زمانه – Fareed Zamano Cafe · نابلس، فلسطين
+  </p>
+  <p style="color:var(--text-muted);font-size:0.75rem;font-family:'Cormorant Garamond',serif;font-style:italic;opacity:0.6;">
+    Crafted with ♥ for the finest cafe in Nablus
+  </p>
+</div>
+```
+
+  </div>
+</footer>
+
+<!-- SCROLL-TO-TOP -->
+
+<button id="scroll-top"
+onclick="window.scrollTo({top:0,behavior:'smooth'})"
+style="position:fixed;bottom:2rem;left:2rem;width:44px;height:44px;background:var(--amber);color:#1a0f06;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s,transform 0.3s;transform:translateY(20px);z-index:100;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<style>
+@keyframes scrollLine {
+  0%, 100% { opacity: 0.2; transform: scaleY(0); transform-origin: top; }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+</style>
+
+<script>
+// ═══════ CURSOR ═══════
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.gallery-item,.service-card,.testimonial-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    dot.style.width = '4px'; dot.style.height = '4px';
+    ring.style.width = '56px'; ring.style.height = '56px';
+    ring.style.borderColor = 'var(--amber-light)';
+  });
+  el.addEventListener('mouseleave', () => {
+    dot.style.width = '8px'; dot.style.height = '8px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'var(--amber)';
+  });
+});
+
+// ═══════ THEME ═══════
+function toggleTheme() {
+  document.documentElement.classList.toggle('light');
+  document.body.classList.toggle('light');
+}
+
+// ═══════ NAV SCROLL ═══════
+const nav = document.getElementById('nav');
+const scrollProgress = document.getElementById('scroll-progress');
+const scrollTop = document.getElementById('scroll-top');
+window.addEventListener('scroll', () => {
+  const s = window.scrollY;
+  nav.classList.toggle('scrolled', s > 60);
+  const pct = s / (document.body.scrollHeight - window.innerHeight);
+  scrollProgress.style.transform = `scaleX(${pct})`;
+  scrollTop.style.opacity = s > 400 ? '1' : '0';
+  scrollTop.style.transform = s > 400 ? 'translateY(0)' : 'translateY(20px)';
+});
+
+// ═══════ MOBILE MENU ═══════
+let menuOpen = false;
+function toggleMobile() {
+  menuOpen = !menuOpen;
+  document.getElementById('mobile-menu').classList.toggle('open', menuOpen);
+}
+function closeMobile() {
+  menuOpen = false;
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+// ═══════ GSAP ANIMATIONS ═══════
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+gsap.timeline({ delay: 0.2 })
+  .from('#hero-tag', { opacity: 0, y: 20, duration: 0.7, ease: 'power3.out' })
+  .from('#hero-h1', { opacity: 0, y: 50, duration: 0.9, ease: 'power3.out' }, '-=0.3')
+  .from('#hero-sub', { opacity: 0, y: 30, duration: 0.7, ease: 'power3.out' }, '-=0.5')
+  .from('#hero-btns', { opacity: 0, y: 20, duration: 0.7, ease: 'power3.out' }, '-=0.4')
+  .from('#hero-rating', { opacity: 0, y: 15, duration: 0.6, ease: 'power3.out' }, '-=0.3');
+
+// Scroll-triggered fade ups
+gsap.utils.toArray('.fade-up').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 45 },
+    {
+      opacity: 1, y: 0,
+      duration: 0.8,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      },
+      delay: (i % 3) * 0.1
+    }
+  );
+});
+
+gsap.utils.toArray('.fade-in').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0 },
+    {
+      opacity: 1,
+      duration: 1,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 90%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Gallery stagger
+gsap.utils.toArray('.gallery-item').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, scale: 0.92 },
+    {
+      opacity: 1, scale: 1,
+      duration: 0.7,
+      ease: 'power2.out',
+      delay: i * 0.08,
+      scrollTrigger: {
+        trigger: '#gallery',
+        start: 'top 80%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Service cards stagger
+gsap.utils.toArray('.service-card').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 35 },
+    {
+      opacity: 1, y: 0,
+      duration: 0.65,
+      ease: 'power2.out',
+      delay: i * 0.1,
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Testimonial cards
+gsap.utils.toArray('.testimonial-card').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, x: i % 2 === 0 ? -30 : 30 },
+    {
+      opacity: 1, x: 0,
+      duration: 0.7,
+      ease: 'power2.out',
+      delay: i * 0.12,
+      scrollTrigger: {
+        trigger: '#testimonials',
+        start: 'top 80%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Stat counter animation
+function animateCounter(id, target, isFloat) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 85%',
+    onEnter: () => {
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target,
+        duration: 1.5,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = isFloat ? obj.val.toFixed(1) : Math.floor(obj.val) + '+';
+        }
+      });
+    },
+    once: true
+  });
+}
+animateCounter('stat1', 4.5, true);
+animateCounter('stat2', 10, false);
+
+// Parallax hero orbs
+gsap.to('.food-orb', {
+  y: -80,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: true
+  }
+});
+
+// Section title parallax
+gsap.utils.toArray('.section-title').forEach(el => {
+  gsap.fromTo(el,
+    { backgroundPositionY: '0%' },
+    {
+      backgroundPositionY: '100%',
+      ease: 'none',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true
+      }
+    }
+  );
+});
+
+// Map reveal
+gsap.fromTo('.map-container',
+  { opacity: 0, scale: 0.97 },
+  {
+    opacity: 1, scale: 1,
+    duration: 0.9,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: '.map-container',
+      start: 'top 85%',
+      toggleActions: 'play none none none'
+    }
+  }
+);
+
+// Contact items
+gsap.utils.toArray('.contact-item').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, x: -25 },
+    {
+      opacity: 1, x: 0,
+      duration: 0.6,
+      ease: 'power2.out',
+      delay: i * 0.12,
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Hero title floating shimmer
+gsap.to('#hero-h1', {
+  textShadow: '0 0 120px rgba(200,133,58,0.35)',
+  duration: 2.5,
+  ease: 'sine.inOut',
+  yoyo: true,
+  repeat: -1
+});
+
+// Micro interaction: nav logo
+document.querySelector('#nav a').addEventListener('mouseenter', function() {
+  gsap.to(this, { scale: 1.03, duration: 0.2 });
+});
+document.querySelector('#nav a').addEventListener('mouseleave', function() {
+  gsap.to(this, { scale: 1, duration: 0.2 });
+});
+
+// Food emoji hover bounce
+document.querySelectorAll('.food-emoji').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    gsap.to(el, { y: -8, duration: 0.25, ease: 'back.out(2)' });
+  });
+  el.addEventListener('mouseleave', () => {
+    gsap.to(el, { y: 0, duration: 0.25, ease: 'back.out(2)' });
+  });
+});
+
+// Badge hover ripple
+document.querySelectorAll('.badge').forEach(b => {
+  b.addEventListener('mouseenter', () => {
+    gsap.fromTo(b, { scale: 0.96 }, { scale: 1.04, duration: 0.15, yoyo: true, repeat: 1 });
+  });
+});
+
+// Smooth section active nav highlight
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+  });
+  navLinks.forEach(l => {
+    l.style.color = l.getAttribute('href') === '#' + cur ? 'var(--amber)' : '';
+  });
+});
+
+// Lazy load intersection observer simulation (animate on enter)
+const lazyItems = document.querySelectorAll('.gallery-img-placeholder');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+lazyItems.forEach(el => {
+  el.style.opacity = '0';
+  el.style.transition = 'opacity 0.6s ease';
+  observer.observe(el);
+});
+
+</script>
+
+</body>
+</html>
